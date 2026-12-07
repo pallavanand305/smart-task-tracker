@@ -1,58 +1,77 @@
-# Smart Task Tracker
+﻿# Smart Task Tracker
 
-A minimal task management system with AI-powered task intake.
+A simple task-tracking app with a FastAPI backend and a Next.js frontend.
 
-## Features
+## What it does
 
-- ✅ Create and manage projects
-- ✅ Create tasks with priority levels
-- ✅ Filter tasks by status
-- ✅ Smart AI intake for task creation
-- ✅ REST API with FastAPI
-- ✅ React frontend with Next.js
+- **Backend (FastAPI, in-memory storage)** provides APIs to:
+  - list/create projects
+  - list/create tasks per project
+  - update tasks
+  - generate a basic AI-style task intake suggestion (`/api/ai/intake`) using simple keyword rules
+- **Frontend (Next.js)** provides the UI for interacting with the tracker.
+- Includes Docker Compose to run backend + frontend together.
 
-## Quick Start
+## Tech stack
 
-### Backend
+- Backend: Python, FastAPI, Pydantic
+- Frontend: Next.js, React, TypeScript
+- Docker / Docker Compose
+
+## Project layout
+
+- `app/` – FastAPI backend (`app/main.py`, schemas)
+- `frontend/` – Next.js frontend
+- `tests/` – tests
+- `docker-compose.yml` – local stack
+- `requirements.txt` – backend dependencies
+
+## Setup
+
+### Prerequisites
+
+- Python 3.x
+- Node.js + npm
+- (Optional) Docker and Docker Compose
+
+### Backend (local)
+
 ```bash
-cd Backend
+python -m venv .venv
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --port 8000
 ```
 
-### Frontend
+### Frontend (local)
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-### Docker
-```bash
-docker-compose up
-```
-
-## API Endpoints
-
-- `GET /api/projects` - List projects
-- `POST /api/projects` - Create project
-- `GET /api/projects/{id}/tasks` - List tasks (with optional status filter)
-- `POST /api/projects/{id}/tasks` - Create task
-- `PATCH /api/tasks/{id}` - Update task
-- `POST /api/ai/intake` - Smart task intake
-
-## Architecture
-
-- **Backend**: FastAPI with in-memory storage
-- **Frontend**: Next.js with client-side state
-- **AI**: Deterministic fake AI for demo purposes
-
-## Tests
+## Run with Docker Compose
 
 ```bash
-pytest test_health.py test_tasks.py
+docker compose up --build
 ```
 
-## AI Usage Report
+## Usage example
 
-AI was used to validate API design patterns and generate boilerplate code. All business logic and architecture decisions were implemented manually. No production AI models are used in the application.
+Create a project:
+
+```bash
+curl -X POST http://localhost:8000/api/projects ^
+  -H "Content-Type: application/json" ^
+  -d "{\"name\":\"Demo Project\"}"
+```
+
+Use the intake helper:
+
+```bash
+curl -X POST http://localhost:8000/api/ai/intake ^
+  -H "Content-Type: application/json" ^
+  -d "{\"input\":\"Urgent: fix login bug ASAP\"}"
+```
